@@ -42,7 +42,11 @@ type PostgresBranchResourceModel struct {
 	// NOTE: This field and its create-time adopt behavior are a manual customization.
 	// Running `make generate` will overwrite these changes unless we move them into
 	// a generator-level customization path.
-	AdoptIfExists      types.Bool                           `tfsdk:"adopt_if_exists"`
+	AdoptIfExists types.Bool `tfsdk:"adopt_if_exists"`
+	// NOTE: This field and its delete-time behavior are a manual customization.
+	// Running `make generate` will overwrite these changes unless we move them into
+	// a generator-level customization path.
+	OnDefaultDelete    types.String                         `tfsdk:"on_default_delete"`
 	Actor              *tfTypes.GetPostgresBranchActor      `tfsdk:"actor"`
 	BackupID           types.String                         `tfsdk:"backup_id"`
 	ChangeRequestID    types.String                         `tfsdk:"-"`
@@ -75,6 +79,10 @@ func (r *PostgresBranchResource) Schema(ctx context.Context, req resource.Schema
 			"adopt_if_exists": schema.BoolAttribute{
 				Optional:    true,
 				Description: `When true, if the branch already exists the provider will adopt it into state instead of failing creation.`,
+			},
+			"on_default_delete": schema.StringAttribute{
+				Optional:    true,
+				Description: `Controls behavior when attempting to delete a branch that is currently the database default branch. Allowed values: ` + "`" + `error` + "`" + ` (default) and ` + "`" + `remove_from_state` + "`" + `.`,
 			},
 			"actor": schema.SingleNestedAttribute{
 				Computed: true,
@@ -703,8 +711,37 @@ func (r *PostgresBranchResource) Delete(ctx context.Context, req resource.Delete
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	onDefaultDelete := "error"
+	if !data.OnDefaultDelete.IsNull() && !data.OnDefaultDelete.IsUnknown() && data.OnDefaultDelete.ValueString() != "" {
+		onDefaultDelete = data.OnDefaultDelete.ValueString()
+	}
+
 	res, err := r.client.DatabaseBranches.DeletePostgresBranch(ctx, *request)
 	if err != nil {
+		isDefaultBranchDeleteBlocked := false
+		if res != nil && res.StatusCode == 422 {
+			isDefaultBranchDeleteBlocked = true
+		} else {
+			errMsg := strings.ToLower(err.Error())
+			isDefaultBranchDeleteBlocked = strings.Contains(errMsg, "default branch cannot be deleted") || strings.Contains(errMsg, "status 422")
+		}
+
+		if isDefaultBranchDeleteBlocked {
+			if onDefaultDelete == "remove_from_state" {
+				resp.Diagnostics.AddWarning("default branch not deleted remotely", "The branch is currently the database default branch and cannot be deleted by PlanetScale. The resource was removed from Terraform state because on_default_delete is set to remove_from_state.")
+				return
+			}
+
+			resp.Diagnostics.AddError(
+				"cannot delete default branch",
+				"The branch is currently the database default branch and cannot be deleted. Repoint the default branch first (for example with planetscale_database_default_branch), or set on_default_delete = \"remove_from_state\" to remove only from Terraform state.",
+			)
+			if res != nil && res.RawResponse != nil {
+				resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
+			}
+			return
+		}
+
 		resp.Diagnostics.AddError("failure to invoke API", err.Error())
 		if res != nil && res.RawResponse != nil {
 			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
@@ -718,6 +755,19 @@ func (r *PostgresBranchResource) Delete(ctx context.Context, req resource.Delete
 	switch res.StatusCode {
 	case 204, 404:
 		break
+	case 422:
+		if onDefaultDelete == "remove_from_state" {
+			resp.Diagnostics.AddWarning("default branch not deleted remotely", "The branch is currently the database default branch and cannot be deleted by PlanetScale. The resource was removed from Terraform state because on_default_delete is set to remove_from_state.")
+			return
+		}
+		resp.Diagnostics.AddError(
+			"cannot delete default branch",
+			"The branch is currently the database default branch and cannot be deleted. Repoint the default branch first (for example with planetscale_database_default_branch), or set on_default_delete = \"remove_from_state\" to remove only from Terraform state.",
+		)
+		if res.RawResponse != nil {
+			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
+		}
+		return
 	default:
 		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
 		return

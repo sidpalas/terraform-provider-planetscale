@@ -20,6 +20,7 @@ import (
 	"github.com/planetscale/terraform-provider-planetscale/internal/sdk"
 	"github.com/planetscale/terraform-provider-planetscale/internal/sdk/models/operations"
 	custom_stringvalidators "github.com/planetscale/terraform-provider-planetscale/internal/validators/stringvalidators"
+	"strings"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
@@ -38,6 +39,10 @@ type PostgresBranchResource struct {
 
 // PostgresBranchResourceModel describes the resource data model.
 type PostgresBranchResourceModel struct {
+	// NOTE: This field and its create-time adopt behavior are a manual customization.
+	// Running `make generate` will overwrite these changes unless we move them into
+	// a generator-level customization path.
+	AdoptIfExists      types.Bool                           `tfsdk:"adopt_if_exists"`
 	Actor              *tfTypes.GetPostgresBranchActor      `tfsdk:"actor"`
 	BackupID           types.String                         `tfsdk:"backup_id"`
 	ChangeRequestID    types.String                         `tfsdk:"-"`
@@ -67,6 +72,10 @@ func (r *PostgresBranchResource) Schema(ctx context.Context, req resource.Schema
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "PostgresBranch Resource",
 		Attributes: map[string]schema.Attribute{
+			"adopt_if_exists": schema.BoolAttribute{
+				Optional:    true,
+				Description: `When true, if the branch already exists the provider will adopt it into state instead of failing creation.`,
+			},
 			"actor": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
@@ -216,6 +225,69 @@ func (r *PostgresBranchResource) Create(ctx context.Context, req resource.Create
 	}
 	res, err := r.client.DatabaseBranches.CreatePostgresBranch(ctx, *request)
 	if err != nil {
+		createConflict := false
+		if res != nil {
+			createConflict = res.StatusCode == 409 || res.StatusCode == 422
+		} else {
+			errMsg := strings.ToLower(err.Error())
+			createConflict = strings.Contains(errMsg, "status 409") || strings.Contains(errMsg, "status 422") || strings.Contains(errMsg, "already been taken")
+		}
+
+		if !data.AdoptIfExists.IsNull() && !data.AdoptIfExists.IsUnknown() && data.AdoptIfExists.ValueBool() && createConflict {
+			resp.Diagnostics.AddWarning("existing branch adopted", "The PostgreSQL branch already exists and was adopted because adopt_if_exists is true.")
+			data.ID = data.Name
+
+			resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
+
+			if resp.Diagnostics.HasError() {
+				return
+			}
+			request1, request1Diags := data.ToOperationsGetPostgresBranchRequest(ctx)
+			resp.Diagnostics.Append(request1Diags...)
+
+			if resp.Diagnostics.HasError() {
+				return
+			}
+
+			getPostgresBranchOptions := make([]operations.Option, 0, 1)
+			getPostgresBranchOptions = append(getPostgresBranchOptions, operations.WithPolling(
+				r.client.DatabaseBranches.GetPostgresBranchWaitForReady(),
+			))
+			res1, err := r.client.DatabaseBranches.GetPostgresBranch(ctx, *request1, getPostgresBranchOptions...)
+			if err != nil {
+				resp.Diagnostics.AddError("failure to invoke API", err.Error())
+				if res1 != nil && res1.RawResponse != nil {
+					resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res1.RawResponse))
+				}
+				return
+			}
+			if res1 == nil {
+				resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res1))
+				return
+			}
+			if res1.StatusCode != 200 {
+				resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res1.StatusCode), debugResponse(res1.RawResponse))
+				return
+			}
+			if !(res1.Object != nil) {
+				resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res1.RawResponse))
+				return
+			}
+			resp.Diagnostics.Append(data.RefreshFromOperationsGetPostgresBranchResponseBody(ctx, res1.Object)...)
+
+			if resp.Diagnostics.HasError() {
+				return
+			}
+
+			resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
+
+			if resp.Diagnostics.HasError() {
+				return
+			}
+
+			resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+			return
+		}
 		resp.Diagnostics.AddError("failure to invoke API", err.Error())
 		if res != nil && res.RawResponse != nil {
 			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))

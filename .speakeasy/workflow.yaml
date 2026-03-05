@@ -13,6 +13,7 @@ sources:
 
             - location: schemas/overlay-terraform-database_vitess.yaml
             - location: schemas/overlay-terraform-database_postgres.yaml
+            - location: schemas/overlay-terraform-database-default-branch.yaml
             - location: schemas/overlay-terraform-databases.yaml
             - location: schemas/overlay-terraform-organization.yaml
             - location: schemas/overlay-terraform-organizations.yaml

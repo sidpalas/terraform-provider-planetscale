@@ -148,6 +148,7 @@ func (p *PlanetscaleProvider) Actions(_ context.Context) []func() action.Action 
 
 func (p *PlanetscaleProvider) Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
+		NewDatabaseDefaultBranchResource,
 		NewDatabasePostgresResource,
 		NewPostgresBranchResource,
 		NewPostgresBranchRoleResource,
@@ -158,6 +159,7 @@ func (p *PlanetscaleProvider) Resources(ctx context.Context) []func() resource.R
 
 func (p *PlanetscaleProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
+		NewDatabaseDefaultBranchDataSource,
 		NewDatabasePostgresDataSource,
 		NewDatabasesDataSource,
 		NewDatabaseVitessDataSource,

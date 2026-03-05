@@ -62,6 +62,7 @@ Available configuration:
 
 ### Managed Resources
 
+* [planetscale_database_default_branch](docs/resources/database_default_branch.md)
 * [planetscale_database_postgres](docs/resources/database_postgres.md)
 * [planetscale_postgres_branch](docs/resources/postgres_branch.md)
 * [planetscale_postgres_branch_role](docs/resources/postgres_branch_role.md)
@@ -70,6 +71,7 @@ Available configuration:
 
 ### Data Sources
 
+* [planetscale_database_default_branch](docs/data-sources/database_default_branch.md)
 * [planetscale_database_postgres](docs/data-sources/database_postgres.md)
 * [planetscale_databases](docs/data-sources/databases.md)
 * [planetscale_database_vitess](docs/data-sources/database_vitess.md)

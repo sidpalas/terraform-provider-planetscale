@@ -27,7 +27,7 @@ actions:
     update:
       operationId: create_postgres_database
       summary: Create a PostgreSQL database
-      # x-speakeasy-entity-operation: DatabasePostgres#create
+      x-speakeasy-entity-operation: DatabasePostgres#create
       x-speakeasy-entity-description: Manage a PlanetScale PostgreSQL database.
 
   - target: $.paths['/organizations/{organization}/databases#postgres'].post.requestBody.content['application/json'].schema.properties
@@ -98,10 +98,14 @@ actions:
       summary: Get a PostgreSQL database
       x-speakeasy-entity-operation:
         - DatabasePostgres#read
-          #   - entityOperation: DatabasePostgres#create#2
-          #     options:
-          #       polling:
-          #         name: WaitForReady
+        - entityOperation: DatabasePostgres#create#2
+          options:
+            polling:
+              name: WaitForReady
+        - entityOperation: DatabasePostgres#update#2
+          options:
+            polling:
+              name: WaitForReady
       x-speakeasy-entity-description: Returns information about a PlanetScale PostgreSQL database.
       x-speakeasy-polling:
         - name: WaitForReady
@@ -142,11 +146,15 @@ actions:
     update:
       operationId: update_postgres_database
       summary: Update PostgreSQL database settings
-      # x-speakeasy-entity-operation: DatabasePostgres#update
+      x-speakeasy-entity-operation: DatabasePostgres#update
 
   - target: $.paths['/organizations/{organization}/databases/{database}#postgres'].patch.parameters[?@.name == 'database']
     update:
       x-speakeasy-match: id
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#postgres'].patch.requestBody.content['application/json'].schema.properties.new_name
+    update:
+      x-speakeasy-name-override: name
 
   - target: $.paths['/organizations/{organization}/databases/{database}#postgres'].patch.requestBody.content['application/json'].schema.properties.automatic_migrations
     remove: true
@@ -167,7 +175,7 @@ actions:
     update:
       operationId: delete_postgres_database
       summary: Delete a PostgreSQL database
-      # x-speakeasy-entity-operation: DatabasePostgres#delete
+      x-speakeasy-entity-operation: DatabasePostgres#delete
 
   - target: $.paths['/organizations/{organization}/databases/{database}#postgres'].delete.parameters[?@.name == 'database']
     update:

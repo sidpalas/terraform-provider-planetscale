@@ -1,7 +1,7 @@
 lockVersion: 2.0.0
 id: 156e2223-c8d0-4591-922d-3e4c474de609
 management:
-  docChecksum: eadcd71e63cd905b39b4dae72f2afa77
+  docChecksum: b445344e9a8c8e4aca2e76f26f83d8bc
   docVersion: v1
   speakeasyVersion: 1.731.1
   generationVersion: 2.844.3
@@ -33,6 +33,8 @@ trackedFiles:
     id: 3aed33ce6e6f
     last_write_checksum: sha1:02c32c9430f37507b3eacd41cdc36f080809e92d
     pristine_git_object: 8e707bb129af1da185ba30b4c289b0160819c437
+  examples/data-sources/planetscale_database_default_branch/data-source.tf:
+    last_write_checksum: sha1:2d85fe6e60e5b5982c5b8fea3ed001fe12d8dd1e
   examples/data-sources/planetscale_database_postgres/data-source.tf:
     id: ac3973c6133a
     last_write_checksum: sha1:f884c4e2d530f7f0ea8de39808794fa28ecf2504
@@ -81,6 +83,14 @@ trackedFiles:
     id: 954e955c0240
     last_write_checksum: sha1:f008ea5aeb85e5d9365c8061ced10ebdb48b83d1
     pristine_git_object: 66664be2637146405147ef9bc663d13b453ce3f8
+  examples/resources/planetscale_database_default_branch/import-by-string-id.tf:
+    last_write_checksum: sha1:f10f59184cbd3d41c3481a3ef4dbbce4d0aaebaf
+  examples/resources/planetscale_database_default_branch/import.sh:
+    last_write_checksum: sha1:0855b7c59f888a63271909fae7872ff7ecd69a5e
+  examples/resources/planetscale_database_postgres/import-by-string-id.tf:
+    last_write_checksum: sha1:98c8b430139bb47dd3b2567949a07e0a10099506
+  examples/resources/planetscale_database_postgres/import.sh:
+    last_write_checksum: sha1:23f5db924a3cbf57af191d190b7828ca5bf438d3
   examples/resources/planetscale_postgres_branch/import-by-string-id.tf:
     id: 84ea6cbb56ce
     last_write_checksum: sha1:f74f86875d83ba71d0e03c74850cac4f2219e25d
@@ -115,7 +125,7 @@ trackedFiles:
     pristine_git_object: 4a8d92374beb311bf11912bcc446c68961f0ca49
   go.mod:
     id: c47645c391ad
-    last_write_checksum: sha1:27c63023f2253f36de3676eced885fcb442d08b2
+    last_write_checksum: sha1:f5cb79eef61b3fafa00b7a3984d43af6f2e37d12
     pristine_git_object: 4df25b7df884a56bc731483888f5d1dd3185ffa6
   internal/planmodifiers/boolplanmodifier/suppress_diff.go:
     id: 3cf85b98963e
@@ -211,6 +221,14 @@ trackedFiles:
     id: ead742412d0f
     last_write_checksum: sha1:acc38ad698bf4fa8c51aa662076cf57b79024bd5
     pristine_git_object: 0ea64fbeb1fd7709d7241a8e06d34bfe9d0323d3
+  internal/provider/databasedefaultbranch_data_source.go:
+    last_write_checksum: sha1:79a605f3c117e820962351bd1d678361e4433b9a
+  internal/provider/databasedefaultbranch_data_source_sdk.go:
+    last_write_checksum: sha1:6c66c1e76c55b7b4c30c72585a8fa94d284087d5
+  internal/provider/databasedefaultbranch_resource.go:
+    last_write_checksum: sha1:70c08b7bc9543f6af3eec6b60c58428a3da38503
+  internal/provider/databasedefaultbranch_resource_sdk.go:
+    last_write_checksum: sha1:34af9ea6515145ffa18e13e713f6498ceb7f4da6
   internal/provider/databasepostgres_data_source.go:
     id: 77e43701b508
     last_write_checksum: sha1:986bb1a9207afa0dfd724339c4ca489a1bdf0355
@@ -219,6 +237,10 @@ trackedFiles:
     id: ca11a68800f3
     last_write_checksum: sha1:9e802cf016a5d6fb748a575d59cbacc19605be28
     pristine_git_object: 5956946669590364fd1ac024d57ecddd50ef9f42
+  internal/provider/databasepostgres_resource.go:
+    last_write_checksum: sha1:ab0d2abf170bcee381affbeec11d5d6d8adfc700
+  internal/provider/databasepostgres_resource_sdk.go:
+    last_write_checksum: sha1:6ec0bd18d4401e2a10050ab3007cd91c86ba3cd1
   internal/provider/databases_data_source.go:
     id: 4ba7424eb785
     last_write_checksum: sha1:aa79ce124cbdf7d5b258bc0358b6e6edb7a24075
@@ -293,7 +315,7 @@ trackedFiles:
     pristine_git_object: 742cc9f5207b5c30ed21b0aae674ac8302c237e8
   internal/provider/provider.go:
     id: 1e7e86841cf3
-    last_write_checksum: sha1:fd056f068da917930b4eb1d1d7e9d1faba31c3a7
+    last_write_checksum: sha1:4a6da5b71a394c20fb1ecbd42c7ae0826ac233cb
     pristine_git_object: d5212c5b98f75bdedecef2af4ef7079732ac749d
   internal/provider/reflect/diags.go:
     id: 35b6b44972e2
@@ -535,7 +557,7 @@ trackedFiles:
     pristine_git_object: bbdaca1bf8767c009824bd0b013ec873f22e23e9
   internal/sdk/databases.go:
     id: 5bb9b0f6f18a
-    last_write_checksum: sha1:b845f8e9abc955c8f59d3315745e64f817eeb369
+    last_write_checksum: sha1:b324d4df8793617a867695fd86330e3303b0d85f
     pristine_git_object: 878dd535045ad6034de0f19193be0575e918ecb6
   internal/sdk/docs/models/operations/option.md:
     id: a35737eb2e35
@@ -613,6 +635,8 @@ trackedFiles:
     id: 952731e87008
     last_write_checksum: sha1:499e68988f173917e9cd7104de9ba89597e64238
     pristine_git_object: 70b0fa5325c1ee8e97b19848d8c365d2b713f0e6
+  internal/sdk/models/operations/createpostgresdatabase.go:
+    last_write_checksum: sha1:432653b4a1f98f88da17f514566abdef89241c68
   internal/sdk/models/operations/createrole.go:
     id: c1b593dedb4d
     last_write_checksum: sha1:8994cf36806483ef96360b84c77215acb19978ac
@@ -629,6 +653,8 @@ trackedFiles:
     id: 556d141a1131
     last_write_checksum: sha1:6a6d7006864dd96b5eee291224b70d94aa26e362
     pristine_git_object: b8a9f3fe537dea60e156cb97855e3052870be2eb
+  internal/sdk/models/operations/deletepostgresdatabase.go:
+    last_write_checksum: sha1:3922af9c5bfd83bc3c3f8d02dbfaf84c8075bef9
   internal/sdk/models/operations/deleterole.go:
     id: 63abc80d4993
     last_write_checksum: sha1:17efb4ae873730bf403fdbf1473e32ef0f07d37d
@@ -639,6 +665,8 @@ trackedFiles:
     pristine_git_object: 59fecfc5d6d5aa341b2382de67a308bc412ae670
   internal/sdk/models/operations/getbranchchangerequest.go:
     last_write_checksum: sha1:211d4629f1a9fc65e1c8f96177ec3e3a867d27b9
+  internal/sdk/models/operations/getdatabasedefaultbranch.go:
+    last_write_checksum: sha1:25958405d8bc3f12cfe2aedad4e4a1be8fc347a9
   internal/sdk/models/operations/getorganization.go:
     id: ebae13951225
     last_write_checksum: sha1:fd785dc5d844e60c3dd0325026c9861e5802dc73
@@ -669,7 +697,7 @@ trackedFiles:
     pristine_git_object: be96b47a67d020a8a2b0d5198abfd4db9b7db3bf
   internal/sdk/models/operations/listdatabases.go:
     id: 9a615ba562a7
-    last_write_checksum: sha1:693b15dad9f03788814dca422571f65a28ec79e5
+    last_write_checksum: sha1:d248d30586f1d1d42c058e123a191c71f1629983
     pristine_git_object: 3b63c0cbb7a174e2c27699547377755e941ee9f2
   internal/sdk/models/operations/listorganizations.go:
     id: 4fe6c8fc6771
@@ -689,12 +717,16 @@ trackedFiles:
     pristine_git_object: fa913aab2c7ba277a03fd7523465d784c9003c33
   internal/sdk/models/operations/updatebranchchangerequest.go:
     last_write_checksum: sha1:1cd6ee5685076175bf081bc06ef4514e51f6973f
+  internal/sdk/models/operations/updatedatabasedefaultbranch.go:
+    last_write_checksum: sha1:85d452049df450147e908166b9ecd074c3912a8f
   internal/sdk/models/operations/updatepassword.go:
     id: ec303a6a3bd2
     last_write_checksum: sha1:2c280fcf23cae701cf42366d42fb9260fce27036
     pristine_git_object: a09e397988b36f0e2413a5255ceb30c60b4ef55b
   internal/sdk/models/operations/updatepostgresbranch.go:
     last_write_checksum: sha1:525ba5a6f5c5e3f238cafc4bd44a450517688284
+  internal/sdk/models/operations/updatepostgresdatabase.go:
+    last_write_checksum: sha1:31626118342270098f1f45eb507627057a2a69b4
   internal/sdk/models/operations/updaterole.go:
     id: eaca616a88af
     last_write_checksum: sha1:c898fb7b411d0f58c24f8a0e716bbd819687c009
@@ -2165,7 +2197,7 @@ examples:
           database: "<value>"
       responses:
         "200":
-          application/json: {}
+          application/json: {"id": "<id>", "default_branch": "<value>"}
   update_database_default_branch:
     speakeasy-default-update-database-default-branch:
       parameters:
@@ -2174,7 +2206,7 @@ examples:
           database: "<value>"
       responses:
         "200":
-          application/json: {}
+          application/json: {"id": "<id>", "default_branch": "<value>"}
   reset_database_default_branch:
     speakeasy-default-reset-database-default-branch:
       parameters:

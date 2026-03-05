@@ -1,0 +1,92 @@
+overlay: 1.1.0
+x-speakeasy-jsonpath: rfc9535
+info:
+  title: Terraform generation overlay for planetscale_database_default_branch managed resource.
+  version: 0.0.1
+actions:
+  - target: $.paths
+    update:
+      /organizations/{organization}/databases/{database}#default-branch: {}
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch']
+    description: Copy PostgreSQL database path as base
+    copy: $.paths['/organizations/{organization}/databases/{database}#postgres']
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].delete
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get['x-speakeasy-entity-operation']
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get
+    update:
+      operationId: get_database_default_branch
+      summary: Get database default branch
+      x-speakeasy-entity-operation:
+        - DatabaseDefaultBranch#read
+        - DatabaseDefaultBranch#delete
+      x-speakeasy-entity-description: Manage the default branch pointer for a PlanetScale database.
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get['x-speakeasy-polling']
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get.parameters[?@.name == 'database']['x-speakeasy-match']
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get.parameters[?@.name == 'database']
+    update:
+      x-speakeasy-name-override: database
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get.responses['200'].content['application/json'].schema.properties.*
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].get.responses['200'].content['application/json'].schema.properties
+    update:
+      id:
+        type: string
+        description: The ID of the database
+      default_branch:
+        type: string
+        description: The default branch for the database
+        x-speakeasy-name-override: branch
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch['x-speakeasy-entity-operation']
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch
+    update:
+      operationId: update_database_default_branch
+      summary: Update database default branch
+      x-speakeasy-entity-operation:
+        - DatabaseDefaultBranch#create
+        - DatabaseDefaultBranch#update
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch.parameters[?@.name == 'database']['x-speakeasy-match']
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch.parameters[?@.name == 'database']
+    update:
+      x-speakeasy-name-override: database
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch.requestBody.content['application/json'].schema.properties.*
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch.requestBody.content['application/json'].schema.properties
+    update:
+      default_branch:
+        type: string
+        description: The default branch for the database
+        x-speakeasy-name-override: branch
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch.responses['200'].content['application/json'].schema.properties.*
+    remove: true
+
+  - target: $.paths['/organizations/{organization}/databases/{database}#default-branch'].patch.responses['200'].content['application/json'].schema.properties
+    update:
+      id:
+        type: string
+        description: The ID of the database
+      default_branch:
+        type: string
+        description: The default branch for the database
+        x-speakeasy-name-override: branch
